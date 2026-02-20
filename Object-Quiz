@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Object Energy Quiz</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #fffaf4;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.quiz-container {
+  max-width: 650px;
+  width: 100%;
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.07);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.question {
+  margin-bottom: 30px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.option-btn {
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: 0.2s ease;
+}
+
+.option-btn img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  display: block;
+}
+
+.option-btn.selected {
+  border-color: #ffb6b9;
+  transform: scale(1.04);
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  background: #ffb6b9;
+  color: white;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h2>What Object Energy Are You?</h2>
+  <div id="quiz"></div>
+  <button onclick="calculateResult()">Reveal My Energy</button>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+
+const outcomes = ["kaleidoscope", "plasticPool", "windChime", "ceramicPot", "sticker"];
+
+const questions = [
+  { text: "Pick a color mood:",
+    options: [
+      { img: "IMAGE1", value: "kaleidoscope" },
+      { img: "IMAGE2", value: "plasticPool" },
+      { img: "IMAGE3", value: "windChime" },
+      { img: "IMAGE4", value: "ceramicPot" },
+      { img: "IMAGE5", value: "sticker" }
+    ]
+  },
+  { text: "Choose a weekend plan:", options: [] },
+  { text: "Pick a texture:", options: [] },
+  { text: "Choose a weather:", options: [] },
+  { text: "Pick a sound:", options: [] },
+  { text: "Choose a room aesthetic:", options: [] },
+  { text: "Pick a childhood memory :", options: [] },
+  { text: "Choose a creative outlet:", options: [] },
+  { text: "Pick a word:", options: [] },
+  { text: "Choose a dream space:", options: [] }
+];
+
+function duplicateOptions() {
+  for (let i = 1; i < questions.length; i++) {
+    questions[i].options = [
+      { img: "IMAGE1_Q" + (i+1), value: "kaleidoscope" },
+      { img: "IMAGE2_Q" + (i+1), value: "plasticPool" },
+      { img: "IMAGE3_Q" + (i+1), value: "windChime" },
+      { img: "IMAGE4_Q" + (i+1), value: "ceramicPot" },
+      { img: "IMAGE5_Q" + (i+1), value: "sticker" }
+    ];
+  }
+}
+
+duplicateOptions();
+
+let scores = {
+  kaleidoscope: 0,
+  plasticPool: 0,
+  windChime: 0,
+  ceramicPot: 0,
+  sticker: 0
+};
+
+function loadQuiz() {
+  const quizDiv = document.getElementById("quiz");
+
+  questions.forEach((q, index) => {
+    const qDiv = document.createElement("div");
+    qDiv.classList.add("question");
+    qDiv.innerHTML = `<h3>${index + 1}. ${q.text}</h3>`;
+
+    const optionsDiv = document.createElement("div");
+    optionsDiv.classList.add("options");
+
+    q.options.forEach(option => {
+      const btn = document.createElement("div");
+      btn.classList.add("option-btn");
+      btn.innerHTML = `<img src="${option.img}">`;
+      btn.onclick = () => selectOption(btn, option.value);
+      optionsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optionsDiv);
+    quizDiv.appendChild(qDiv);
+  });
+}
+
+function selectOption(element, value) {
+  const siblings = element.parentElement.children;
+  Array.from(siblings).forEach(el => el.classList.remove("selected"));
+  element.classList.add("selected");
+  element.dataset.value = value;
+}
+
+function calculateResult() {
+  scores = { kaleidoscope:0, plasticPool:0, windChime:0, ceramicPot:0, sticker:0 };
+
+  const selected = document.querySelectorAll(".option-btn.selected");
+
+  if (selected.length < questions.length) {
+    document.getElementById("result").innerText = "Answer all questions first.";
+    return;
+  }
+
+  selected.forEach(btn => {
+    scores[btn.dataset.value]++;
+  });
+
+  let winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+
+  const descriptions = {
+    kaleidoscope: "You are the Kaleidoscope  – layered, vivid.",
+    plasticPool: "You are the Plastic Pool  – playful, nostalgic.",
+    windChime: "You are the Wind Chime  – gentle, observant.",
+    ceramicPot: "You are the Ceramic Pot  – grounded, carrying depth.",
+    sticker: "You are the Sticker  – expressive, bold."
+  };
+
+  document.getElementById("result").innerText = descriptions[winner];
+}
+
+loadQuiz();
+
+</script>
+
+</body>
+</html>
